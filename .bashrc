@@ -273,12 +273,12 @@ ftext() {
   # -n causes line number to be printed
   # optional: -F treat search term as a literal, not a regular expression
   # optional: -l only print filenames and not the matching lines ex. grep -irl "$1" *
-  grep -iIHrn --color=always "$1" . | less -r
+  # "command" skips the grep=rg alias: rg reads these flags differently
+  command grep -iIHrn --color=always "$1" . | less -r
 }
 
 # Copy file with a progress bar
 cpp() {
-  set -e
   strace -q -ewrite cp -- "${1}" "${2}" 2>&1 |
     awk '{
         count += $NF
@@ -448,7 +448,7 @@ ver() {
       cat /etc/issue
     else
       echo "Error: Unknown distribution"
-      exit 1
+      return 1
     fi
     ;;
   esac
@@ -478,7 +478,7 @@ install_bashrc_support() {
     sudo apt-get install /tmp/fastfetch_latest_amd64.deb
     ;;
   "arch")
-    sudo paru multitail tree zoxide trash-cli fzf bash-completion fastfetch
+    paru -S multitail tree zoxide trash-cli fzf bash-completion fastfetch
     ;;
   "slackware")
     echo "No install support for Slackware"
@@ -559,7 +559,7 @@ if [[ $- == *i* ]]; then
   bind '"\C-f":"zi\n"'
 fi
 
-export PATH=$PATH:"$HOME/.local/bin:$HOME/.cargo/bin:/var/lib/flatpak/exports/bin:/.local/share/flatpak/exports/bin"
+export PATH=$PATH:"$HOME/.local/bin:$HOME/.cargo/bin:/var/lib/flatpak/exports/bin:$HOME/.local/share/flatpak/exports/bin"
 
 eval "$(starship init bash)"
 eval "$(zoxide init bash)"
